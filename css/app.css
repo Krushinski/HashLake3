@@ -1,0 +1,161 @@
+/* ===========================================================================
+   Bitcoin Lake — app.css
+   Whisper-quiet UI over a fullscreen canvas. Frosted glass, system fonts
+   (no webfont fetches: the wall must boot offline), serif display voice.
+   ========================================================================== */
+
+:root {
+  --glass-bg: rgba(10, 16, 20, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --ink: #dde6e9;
+  --ink-dim: #9fb0b6;
+  --up: #6fd3a3;
+  --down: #e3766b;
+  --warn: #e0b35e;
+  --accent: #6fc7c9;
+  --serif: Palatino, "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #000; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+#lake { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---- Loading veil --------------------------------------------------------- */
+#veil {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 100% at 50% 38%, #14222b 0%, #0a1014 55%, #04070a 100%);
+  transition: opacity 2.2s ease;
+}
+#veil.gone { opacity: 0; pointer-events: none; }
+.veil-inner { text-align: center; color: var(--ink); }
+.veil-inner h1 {
+  font-family: var(--serif); font-weight: 500; letter-spacing: 0.14em;
+  font-size: clamp(1.6rem, 4vw, 2.6rem); margin: 0 0 0.6rem;
+  text-shadow: 0 2px 30px rgba(111, 199, 201, 0.25);
+}
+.veil-inner p {
+  font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-dim); margin: 0;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* ---- Glass ------------------------------------------------------------------ */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Metric chip -------------------------------------------------------------- */
+#chip {
+  position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 10; display: flex; gap: 0.9em; align-items: center;
+  padding: 0.5em 0.9em; font-family: var(--sans); font-size: 0.82rem;
+  font-variant-numeric: tabular-nums; opacity: 0.92;
+}
+#chip .up { color: var(--up); }
+#chip .down { color: var(--down); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #555; display: inline-block; }
+.dot.live { background: var(--up); box-shadow: 0 0 8px var(--up); }
+.dot.dead { background: var(--down); }
+.dot.manual { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.dot.up { background: var(--up); } .dot.down { background: var(--down); } .dot.warn { background: var(--warn); }
+
+/* ---- Captions ------------------------------------------------------------------- */
+#captions {
+  position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%);
+  z-index: 9; display: flex; flex-direction: column; gap: 0.5em; align-items: center;
+  pointer-events: none;
+}
+.caption {
+  padding: 0.45em 1.1em; font-family: var(--serif); font-size: 0.98rem;
+  letter-spacing: 0.02em; opacity: 0; transform: translateY(10px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.caption.show { opacity: 0.95; transform: translateY(0); }
+.caption.whale { color: #bfe7ef; }
+.caption.fire { color: #f0a36b; }
+.caption.fw { color: #efd9a0; }
+
+/* ---- Control strip ----------------------------------------------------------------- */
+#strip {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 12; display: flex; gap: 4px; padding: 6px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+#strip.hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+#strip button {
+  width: 42px; height: 42px; border-radius: 10px; border: none;
+  background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer;
+}
+#strip button:hover, #strip button.active { background: rgba(255, 255, 255, 0.10); color: var(--accent); }
+
+/* ---- Modals ---------------------------------------------------------------------------- */
+.modal {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 20; width: min(92vw, 460px); max-height: 84vh; overflow: auto;
+  padding: 1.4rem 1.6rem; font-family: var(--sans);
+}
+.modal.hidden { display: none; }
+.modal h2 { font-family: var(--serif); font-weight: 500; margin: 0 0 0.3rem; letter-spacing: 0.04em; }
+.modal .sub { color: var(--ink-dim); margin: 0 0 0.9rem; font-size: 0.9rem; }
+.modal ul { padding-left: 1.1rem; margin: 0 0 1rem; }
+.modal li { margin: 0.42rem 0; font-size: 0.9rem; line-height: 1.45; color: var(--ink); }
+.modal .keys { font-size: 0.78rem; color: var(--ink-dim); }
+.modal label { display: block; margin: 0.7rem 0; font-size: 0.92rem; }
+.modal button {
+  margin-top: 0.6rem; padding: 0.5em 1.2em; border-radius: 9px; border: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.07); color: var(--ink); cursor: pointer; font-size: 0.9rem;
+}
+.modal button:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* ---- Debug panel -------------------------------------------------------------------------- */
+#debug {
+  position: fixed; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top));
+  z-index: 30; width: min(94vw, 390px); max-height: 92vh; overflow: auto;
+  padding: 0.9rem 1rem; font-family: var(--mono); font-size: 0.74rem;
+}
+.dbg-head { display: flex; align-items: center; gap: 0.7em; margin-bottom: 0.6rem; }
+.dbg-head b { font-family: var(--sans); font-size: 0.85rem; letter-spacing: 0.03em; }
+.dbg-head span { color: var(--ink-dim); margin-left: auto; }
+#dbg-x { border: none; background: none; color: var(--ink-dim); cursor: pointer; font-size: 0.9rem; }
+.dbg-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.dbg-grid div { background: rgba(255, 255, 255, 0.045); border-radius: 8px; padding: 5px 8px; color: var(--ink-dim); }
+.dbg-grid b { display: block; color: var(--ink); font-size: 0.82rem; margin-top: 1px; }
+.dbg-grid .up { color: var(--up); } .dbg-grid .down { color: var(--down); }
+.dbg-sec { margin: 0.8rem 0 0.35rem; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.68rem; }
+.dbg-sec .big { font-size: 1.15rem; color: var(--ink); text-transform: none; }
+#dbg-band { color: var(--ink); text-transform: none; }
+.bar-row { display: grid; grid-template-columns: 9.5em 1fr 3.4em; gap: 7px; align-items: center; margin: 3px 0; color: var(--ink-dim); }
+.bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.bar div { height: 100%; background: linear-gradient(90deg, #3f8e92, #6fc7c9); border-radius: 3px; }
+.bar-v { text-align: right; color: var(--ink); }
+.feed-row { display: grid; grid-template-columns: 12px 6.5em 1fr auto auto; gap: 7px; align-items: center; margin: 3px 0; color: var(--ink-dim); }
+.feed-row .warn { color: var(--warn); }
+#dbg-storm { width: 100%; margin: 0.3rem 0 0.5rem; accent-color: var(--accent); }
+.dbg-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.dbg-btns button {
+  padding: 0.42em 0.7em; border-radius: 8px; border: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.06); color: var(--ink); cursor: pointer; font-size: 0.74rem;
+}
+.dbg-btns button:hover { background: rgba(255, 255, 255, 0.13); }
+.dbg-btns .primary { border-color: var(--accent); color: var(--accent); }
+
+/* ---- Motion sensitivity --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .caption, #strip { transition: none; }
+  .veil-inner p { animation: none; }
+}

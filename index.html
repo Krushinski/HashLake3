@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>Bitcoin Lake</title>
+  <meta name="description" content="A living painting of Bitcoin. Calm markets keep the lake serene; crashes rain fire from the sky.">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/app.css">
+
+  <!-- Three.js r0.160, pinned. Cached by the service worker after first load. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="lake"></canvas>
+
+  <div id="veil">
+    <div class="veil-inner">
+      <h1>Bitcoin Lake</h1>
+      <p>listening to the chain…</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="color:#cfd8da;font-family:Georgia,serif;text-align:center;padding:40vh 2rem 0">
+      Bitcoin Lake is a living WebGL painting — it needs JavaScript to breathe.
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

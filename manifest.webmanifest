@@ -1,0 +1,16 @@
+{
+  "name": "Bitcoin Lake",
+  "short_name": "BTC Lake",
+  "description": "A living painting of Bitcoin. Calm markets keep the lake serene; crashes rain fire from the sky.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
